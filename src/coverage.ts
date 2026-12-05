@@ -232,7 +232,7 @@ export const coverageCopy: Record<
   fr: {
     title: "Nos Zones d’Intervention à Tunis et dans le Grand Tunis",
     intro:
-      "Notre service de transport sanitaire vous accompagne au Bardo, à El Menzah, à Ennasr, à Ariana et dans les secteurs environnants, selon notre zone réelle de couverture. Le Bardo et El Menzah sont mentionnés ; les autres zones restent à confirmer avec l’équipe avant toute réservation.",
+      "Le Bardo et El Menzah figurent dans nos zones d’intervention. Pour Ennasr, Ariana et les secteurs environnants, vérifiez la couverture de votre adresse avec l’équipe avant toute réservation.",
     listed: "Zone mentionnée · disponibilité à confirmer selon l’adresse",
     confirm: "Zone candidate · couverture non confirmée",
     neighborhoodCount: "secteurs",
@@ -246,7 +246,7 @@ export const coverageCopy: Record<
   ar: {
     title: "مناطق التدخل في تونس الكبرى",
     intro:
-      "ترافقكم خدمة النقل الصحي في الباردو والمنزه والنصر وأريانة والمناطق المحيطة، بحسب نطاق التغطية الفعلي. الباردو والمنزه منطقتان مذكورتان؛ أما المناطق الأخرى فيجب تأكيد تغطيتها مع الفريق قبل الحجز.",
+      "الباردو والمنزه ضمن مناطق التدخل المذكورة. بالنسبة إلى النصر وأريانة والمناطق المحيطة، تأكدوا مع الفريق من تغطية عنوانكم قبل الحجز.",
     listed: "منطقة مذكورة · يرجى تأكيد التوفر حسب العنوان",
     confirm: "منطقة مقترحة · التغطية غير مؤكدة",
     neighborhoodCount: "قطاعات",
@@ -260,7 +260,7 @@ export const coverageCopy: Record<
   en: {
     title: "Service Areas in Tunis and Greater Tunis",
     intro:
-      "Our patient transport service covers Le Bardo, El Menzah, Ennasr, Ariana and surrounding areas according to our actual service range. Le Bardo and El Menzah are listed; the other areas remain candidates and must be confirmed with the team before booking.",
+      "Le Bardo and El Menzah are listed service areas. For Ennasr, Ariana and surrounding areas, check address coverage with the team before booking.",
     listed: "Listed area · availability depends on address confirmation",
     confirm: "Candidate area · coverage not confirmed",
     neighborhoodCount: "sectors",

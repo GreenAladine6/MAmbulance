@@ -1,13 +1,11 @@
-import { createElement, type ComponentType } from "react";
-import { renderToString } from "react-dom/server";
-import { createServer, defineConfig, type HtmlTagDescriptor, type Plugin } from "vite";
+import { defineConfig, type HtmlTagDescriptor, type Plugin } from "vite";
 import react from "@vitejs/plugin-react";
 import tailwindcss from "@tailwindcss/vite";
 import fs from "node:fs";
 import path from "node:path";
-import { DEFAULT_PHONE_NUMBERS } from "./src/business";
+import { seoPages } from "./scripts/seo-pages.ts";
 
-import siteConfiguration from "./.figma/make/site.json";
+import siteConfiguration from "./.figma/make/site.json" with { type: "json" };
 
 // Vite config — https://vitejs.dev/config/
 export default defineConfig(({ mode }) => {
@@ -16,6 +14,7 @@ export default defineConfig(({ mode }) => {
 
   return {
     base: process.env.FIGMA_PUBLIC_URL ? `${process.env.FIGMA_PUBLIC_URL}/` : "/",
+    appType: "mpa",
     build: {
       sourcemap: emitSourcemaps ? "inline" : false,
       minify: !emitSourcemaps,
@@ -24,7 +23,7 @@ export default defineConfig(({ mode }) => {
       react(),
       tailwindcss(),
       figmaSiteConfiguration(siteConfiguration),
-      multilingualSeoPages(),
+      seoPages(siteConfiguration.robots?.index !== false),
       figmaErrorOverlayReplay(),
       figmaReactRefreshBoundaryFallback(),
       figmaMakeKitPlugin({ storiesGlob: "/src/**/*.stories.{ts,tsx,js,jsx}" }),
@@ -32,7 +31,7 @@ export default defineConfig(({ mode }) => {
     ],
     resolve: {
       alias: {
-        "@": path.resolve(__dirname, "./src"),
+        "@": path.resolve(import.meta.dirname, "./src"),
       },
     },
     server: {
@@ -50,191 +49,9 @@ export default defineConfig(({ mode }) => {
   };
 });
 
-function multilingualSeoPages(): Plugin {
-  const siteUrl = (process.env.VITE_SITE_URL || "https://www.ambulancemeher.tn").replace(/\/$/, "");
-  const phoneNumbers = [
-    process.env.VITE_PHONE_NUMBER?.trim() || DEFAULT_PHONE_NUMBERS[0],
-    DEFAULT_PHONE_NUMBERS[1],
-  ];
-  const pages = [
-    {
-      path: "fr",
-      lang: "fr-TN",
-      og: "fr_TN",
-      title: "Meher Ambulance | Ambulance privée à Tunis – Transport sanitaire",
-      description:
-        "Meher Ambulance propose le transport sanitaire à Tunis, au Bardo et à El Menzah. Appelez pour décrire le trajet et confirmer la disponibilité.",
-      service: "Transport sanitaire privé à Tunis",
-    },
-    {
-      path: "ar",
-      lang: "ar-TN",
-      og: "ar_TN",
-      title: "مهر للإسعاف | سيارة إسعاف خاصة في تونس والنقل الصحي",
-      description:
-        "توفر مهر للإسعاف خدمات النقل الصحي في تونس والباردو والمنزه. اتصلوا لشرح الرحلة والتحقق من التوفر.",
-      service: "النقل الصحي الخاص في تونس",
-    },
-    {
-      path: "en",
-      lang: "en-TN",
-      og: "en_TN",
-      title: "Meher Ambulance | Private Ambulance and Patient Transport in Tunis",
-      description:
-        "Meher Ambulance provides patient transport in Tunis, Le Bardo and El Menzah. Call to discuss the journey and confirm availability.",
-      service: "Private patient transport in Tunis",
-    },
-  ];
-  const sitemapImages = [
-    "ambulance-hero.webp",
-    "ambulance-front.webp",
-    "ambulance-side.webp",
-    "ambulance-rear.webp",
-    "ambulance-other-side.webp",
-    "interior.webp",
-    "interior-one.webp",
-    "interior-two.webp",
-    "interior-three.webp",
-  ];
-  const xmlEscape = (value: string) =>
-    value.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/\"/g, "&quot;").replace(/'/g, "&apos;");
-  const esc = (value: string) =>
-    value.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/"/g, "&quot;");
-  return {
-    name: "multilingual-seo-pages",
-    apply: "build",
-    async closeBundle() {
-      const outputDir = path.resolve(__dirname, "dist");
-      const indexFile = path.join(outputDir, "index.html");
-      if (!fs.existsSync(indexFile)) return;
-      const original = fs.readFileSync(indexFile, "utf8");
-      const ssrServer = await createServer({
-        configFile: false,
-        root: __dirname,
-        plugins: [],
-        appType: "custom",
-        server: { middlewareMode: true, hmr: false, ws: false },
-      });
-      let ServerApp: ComponentType<{ initialLocale: "fr" | "ar" | "en" }>;
-      try {
-        ({ default: ServerApp } = await ssrServer.ssrLoadModule("/src/App.tsx"));
-      } catch (error) {
-        await ssrServer.close();
-        throw error;
-      }
-      const alternates =
-        pages
-          .map(
-            ({ path, lang }) =>
-              `<link rel="alternate" hreflang="${lang}" href="${siteUrl}/${path}/" />`,
-          )
-          .join("\n    ") +
-        `\n    <link rel="alternate" hreflang="x-default" href="${siteUrl}/fr/" />`;
-      const urls: string[] = [];
-      let frenchIndex: string | undefined;
-      for (const page of pages) {
-        const canonical = `${siteUrl}/${page.path}/`;
-        const organizationId = `${siteUrl}/#organization`;
-        const structuredData = {
-          "@context": "https://schema.org",
-          "@graph": [
-            {
-              "@type": "Organization",
-              "@id": organizationId,
-              name: "Meher Ambulance",
-              url: `${siteUrl}/fr/`,
-              logo: `${siteUrl}/meher/logo.png`,
-              telephone: phoneNumbers[0],
-              email: "contact@meherambulance.tn",
-            },
-            {
-              "@type": "WebSite",
-              "@id": `${siteUrl}/#website`,
-              name: "Meher Ambulance",
-              url: `${siteUrl}/fr/`,
-              inLanguage: ["fr-TN", "ar-TN", "en-TN"],
-              publisher: { "@id": organizationId },
-            },
-            {
-              "@type": "Service",
-              name: page.service,
-              serviceType: page.service,
-              provider: { "@id": organizationId },
-              areaServed: { "@type": "City", name: "Tunis" },
-              inLanguage: page.lang,
-            },
-          ],
-        };
-        const renderedApp = renderToString(createElement(ServerApp, { initialLocale: page.path as "fr" | "ar" | "en" }));
-        const html = original
-          .replace(
-            /<html lang="[^"]+">/,
-            `<html lang="${page.lang}"${page.path === "ar" ? ' dir="rtl"' : ' dir="ltr"'}>`,
-          )
-          .replace(/<title>[^<]*<\/title>/, `<title>${esc(page.title)}</title>`)
-          .replace(
-            /(<meta name="description" content=")[^"]*("\s*\/?>)/,
-            `$1${esc(page.description)}$2`,
-          )
-          .replace(/(<meta property="og:locale" content=")[^"]*("\s*\/?>)/, `$1${page.og}$2`)
-          .replace(/(<meta property="og:title" content=")[^"]*("\s*\/?>)/, `$1${esc(page.title)}$2`)
-          .replace(
-            /(<meta property="og:description" content=")[^"]*("\s*\/?>)/,
-            `$1${esc(page.description)}$2`,
-          )
-          .replace(
-            /(<meta name="twitter:card" content=")[^"]*("\s*\/?>)/,
-            '$1summary_large_image$2',
-          )
-          .replace(
-            "</head>",
-            `    <meta property="og:site_name" content="Meher Ambulance" />\n    <meta property="og:url" content="${canonical}" />\n    <meta property="og:image" content="${siteUrl}/meher/ambulance-hero.webp" />\n    <meta property="og:image:width" content="1672" />\n    <meta property="og:image:height" content="941" />\n    <meta name="twitter:title" content="${esc(page.title)}" />\n    <meta name="twitter:description" content="${esc(page.description)}" />\n    <meta name="twitter:image" content="${siteUrl}/meher/ambulance-hero.webp" />\n    <script type="application/ld+json">${JSON.stringify(structuredData)}</script>\n  </head>`,
-          )
-          .replace('<div id="root"></div>', `<div id="root">${renderedApp}</div>`)
-          .replace(
-            "</head>",
-            `    <link rel="canonical" href="${canonical}" />\n    ${alternates}\n  </head>`,
-          );
-        const pageDir = path.join(outputDir, page.path);
-        fs.mkdirSync(pageDir, { recursive: true });
-        fs.writeFileSync(path.join(pageDir, "index.html"), html);
-        if (page.path === "fr") frenchIndex = html;
-        const imageEntries = sitemapImages
-          .map((image) => `    <image:image><image:loc>${xmlEscape(`${siteUrl}/meher/${image}`)}</image:loc></image:image>`)
-          .join("\n");
-        urls.push(
-          `  <url>\n    <loc>${xmlEscape(canonical)}</loc>\n    <xhtml:link rel="alternate" hreflang="fr-TN" href="${xmlEscape(`${siteUrl}/fr/`)}"/>\n    <xhtml:link rel="alternate" hreflang="ar-TN" href="${xmlEscape(`${siteUrl}/ar/`)}"/>\n    <xhtml:link rel="alternate" hreflang="en-TN" href="${xmlEscape(`${siteUrl}/en/`)}"/>\n    <xhtml:link rel="alternate" hreflang="x-default" href="${xmlEscape(`${siteUrl}/fr/`)}"/>\n${imageEntries}\n  </url>`,
-        );
-      }
-      // The root URL serves the French page and points search engines at its canonical URL.
-      if (frenchIndex) fs.writeFileSync(indexFile, frenchIndex);
-      fs.writeFileSync(
-        path.join(outputDir, "robots.txt"),
-        `User-agent: *\nAllow: /\n${siteUrl ? `Sitemap: ${siteUrl}/sitemap.xml\n` : ""}`,
-      );
-      if (siteUrl) {
-        fs.writeFileSync(
-          path.join(outputDir, "sitemap.xml"),
-          `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">\n${urls.join("\n")}\n</urlset>`,
-        );
-      }
-      await ssrServer.close();
-    },
-  };
-}
-
 type FigmaSiteConfiguration = {
-  title?: string;
-  description?: string;
-  language?: string;
-  robots?: {
-    index?: boolean;
-  };
   icons?: {
     icon?: string;
-  };
-  openGraph?: {
-    image?: string;
   };
   analytics?: {
     googleAnalyticsId?: string;
@@ -255,107 +72,32 @@ function figmaSiteConfiguration(config: FigmaSiteConfiguration): Plugin {
   function sanitizeHtmlValue(value: string | undefined): string {
     return value?.replace(/[^a-zA-Z0-9_-]/g, "") || "";
   }
-  function escapeHtmlText(value: string): string {
-    return value.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
-  }
   function replaceHtmlCommentSlot(html: string, slotName: string, content: string): string {
     return html.replace(`<!-- ${slotName} -->`, content);
   }
 
-  const title = config.title ?? "Figma Make App";
-  const description = config.description ?? "";
   // Imported HTML keeps its own favicon. New Makes use PNG because Google Search does not
   // support SVG favicons, even though browsers do.
   const favicon = config.icons?.icon ?? "/favicon.png";
-  const socialImage = config.openGraph?.image ?? "";
-  const language = sanitizeHtmlValue(config.language) || "en";
   const googleAnalyticsId = sanitizeHtmlValue(config.analytics?.googleAnalyticsId);
   const headStart = config.customScripts?.headStart ?? "";
   const headEnd = config.customScripts?.headEnd ?? "";
   const bodyStart = config.customScripts?.bodyStart ?? "";
   const bodyEnd = config.customScripts?.bodyEnd ?? "";
-  const robotsTxt = config.robots?.index === false ? "User-agent: *\nDisallow: /\n" : "";
-
   return {
     name: "figma-site-configuration",
-    configureServer(server) {
-      server.middlewares.use((req, res, next) => {
-        if (!robotsTxt || req.url?.split("?")[0] !== "/robots.txt") return next();
-
-        res.setHeader("Content-Type", "text/plain; charset=utf-8");
-        res.end(robotsTxt);
-      });
-    },
-    generateBundle() {
-      if (!robotsTxt) return;
-
-      this.emitFile({
-        type: "asset",
-        fileName: "robots.txt",
-        source: robotsTxt,
-      });
-    },
     transformIndexHtml: {
       order: "pre",
       handler(html) {
         let result = html;
-        result = replaceHtmlCommentSlot(result, "figma:lang", language);
-        result = replaceHtmlCommentSlot(result, "figma:title", escapeHtmlText(title));
         result = replaceHtmlCommentSlot(result, "figma:head-start", headStart);
         result = replaceHtmlCommentSlot(result, "figma:head-end", headEnd);
         result = replaceHtmlCommentSlot(result, "figma:body-start", bodyStart);
         result = replaceHtmlCommentSlot(result, "figma:body-end", bodyEnd);
 
         const tags: HtmlTagDescriptor[] = [];
-        if (description) {
-          tags.push({
-            tag: "meta",
-            attrs: { name: "description", content: description },
-            injectTo: "head",
-          });
-        }
-        if (config.robots?.index === false) {
-          tags.push({
-            tag: "meta",
-            attrs: { name: "robots", content: "noindex, nofollow" },
-            injectTo: "head",
-          });
-        }
         if (favicon) {
           tags.push({ tag: "link", attrs: { rel: "icon", href: favicon }, injectTo: "head" });
-        }
-        if (title) {
-          tags.push({
-            tag: "meta",
-            attrs: { property: "og:title", content: title },
-            injectTo: "head",
-          });
-        }
-        if (description) {
-          tags.push({
-            tag: "meta",
-            attrs: { property: "og:description", content: description },
-            injectTo: "head",
-          });
-        }
-        if (socialImage) {
-          tags.push(
-            {
-              tag: "meta",
-              attrs: { property: "og:image", content: socialImage },
-              injectTo: "head",
-            },
-            {
-              tag: "meta",
-              attrs: { name: "twitter:card", content: "summary_large_image" },
-              injectTo: "head",
-            },
-            {
-              tag: "meta",
-              attrs: { name: "twitter:image", content: socialImage },
-              injectTo: "head",
-            },
-          );
         }
 
         if (googleAnalyticsId) {
@@ -602,12 +344,12 @@ function figmaMakeKitPlugin(options: { storiesGlob: string | string[] }): Plugin
  * path, such as `libraries/<name>/`.
  */
 function figmaLinkedPackageSourcemaps(): Plugin {
-  const packageJson = JSON.parse(fs.readFileSync(path.resolve(__dirname, "package.json"), "utf8"));
+  const packageJson = JSON.parse(fs.readFileSync(path.resolve(import.meta.dirname, "package.json"), "utf8"));
   const linkedPackages = Object.keys({
     ...packageJson.dependencies,
     ...packageJson.devDependencies,
   }).flatMap((name) => {
-    const installedDir = path.resolve(__dirname, "node_modules", name);
+    const installedDir = path.resolve(import.meta.dirname, "node_modules", name);
     try {
       const realDir = fs.realpathSync(installedDir);
       return realDir.split(path.sep).includes("node_modules") ? [] : [{ installedDir, realDir }];

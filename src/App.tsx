@@ -1,8 +1,10 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { coverageCopy, coverageGroups } from "./coverage";
-import { translations as clientCopy } from "./clientCopy";
+import { LANGS, translations as clientCopy } from "./clientCopy";
 import { enableAnalyticsAfterConsent, revokeAnalyticsConsent, trackEvent } from "./analytics";
-import { BUSINESS, localeContent, localeMeta, type Locale } from "./seo";
+import { business as BUSINESS, businessPhoneNumbers } from "./business";
+import { localeContent } from "./seo";
+import { defaultLocale, galleryImages, heroImage, localeMeta, localePath, type Locale } from "./site";
 
 const serviceIconPaths: ReactNode[] = [
   <>
@@ -71,17 +73,6 @@ function PhoneIcon({ className = "h-4 w-4" }: { className?: string }) {
     </LineIcon>
   );
 }
-
-const galleryImages = [
-  { src: "/meher/ambulance-front.webp", alt: ["Ambulance Meher vue avant", "Meher ambulance, front view", "سيارة مهر للإسعاف من الأمام"] },
-  { src: "/meher/ambulance-side.webp", alt: ["Ambulance Meher vue latérale", "Meher ambulance, side view", "سيارة مهر للإسعاف من الجانب"] },
-  { src: "/meher/ambulance-rear.webp", alt: ["Arrière de l’ambulance Meher", "Rear of the Meher ambulance", "مؤخرة سيارة مهر للإسعاف"] },
-  { src: "/meher/ambulance-other-side.webp", alt: ["Véhicule sanitaire Meher", "Meher patient transport vehicle", "سيارة مهر للنقل الصحي"] },
-  { src: "/meher/interior.webp", alt: ["Intérieur de l’ambulance Meher", "Interior of the Meher ambulance", "داخل سيارة مهر للإسعاف"] },
-  { src: "/meher/interior-one.webp", alt: ["Équipement intérieur de l’ambulance", "Ambulance interior equipment", "تجهيزات سيارة الإسعاف من الداخل"] },
-  { src: "/meher/interior-two.webp", alt: ["Espace de soins de l’ambulance Meher", "Care area inside the Meher ambulance", "مساحة الرعاية داخل سيارة مهر"] },
-  { src: "/meher/interior-three.webp", alt: ["Aménagement intérieur du véhicule sanitaire", "Patient transport vehicle interior", "التجهيز الداخلي لسيارة النقل الصحي"] },
-];
 
 const galleryDescriptions: Record<Locale, { title: string; text: string }[]> = {
   fr: [
@@ -155,18 +146,11 @@ const analyticsConsentCopy: Record<Locale, { message: string; accept: string; re
   },
 };
 
-function getLocale(): Locale {
-  if (typeof window === "undefined") return "fr";
-  const route = window.location.pathname.split("/")[1];
-  return route === "ar" || route === "en" ? route : "fr";
-}
-
 function displayPhone(number: string) {
   return number.replace(/^\+216(\d{2})(\d{3})(\d{3})$/, "+216 $1 $2 $3");
 }
 
-export default function App({ initialLocale }: { initialLocale?: Locale }) {
-  const [locale] = useState<Locale>(() => initialLocale ?? getLocale());
+export default function App({ initialLocale: locale = defaultLocale }: { initialLocale?: Locale }) {
   const [openFaq, setOpenFaq] = useState<number | null>(0);
   const [menuOpen, setMenuOpen] = useState(false);
   const [openCoverage, setOpenCoverage] = useState<Record<string, boolean>>({});
@@ -176,27 +160,9 @@ export default function App({ initialLocale }: { initialLocale?: Locale }) {
   const client = clientCopy[locale];
   const coverage = coverageCopy[locale];
   const meta = localeMeta[locale];
-  const rtl = locale === "ar";
-  const phoneNumbers = BUSINESS.phoneNumbers;
+  const phoneNumbers = businessPhoneNumbers(import.meta.env.VITE_PHONE_NUMBER);
   const phoneHref = (number: string) => `tel:${number.replace(/[^+\d]/g, "")}`;
   const whatsappHref = (number: string) => `https://wa.me/${number.replace(/\D/g, "")}`;
-
-  useEffect(() => {
-    document.documentElement.lang = meta.lang;
-    document.documentElement.dir = rtl ? "rtl" : "ltr";
-    document.title = meta.title;
-    let description = document.querySelector<HTMLMetaElement>('meta[name="description"]');
-    if (!description) {
-      description = document.createElement("meta");
-      description.name = "description";
-      document.head.append(description);
-    }
-    description.content = meta.description;
-    document.querySelector('meta[property="og:title"]')?.setAttribute("content", meta.title);
-    document
-      .querySelector('meta[property="og:description"]')
-      ?.setAttribute("content", meta.description);
-  }, [meta, rtl]);
 
   useEffect(() => {
     const onDocumentClick = (event: MouseEvent) => {
@@ -243,7 +209,7 @@ export default function App({ initialLocale }: { initialLocale?: Locale }) {
   };
 
   return (
-    <div className="min-h-screen overflow-x-hidden bg-background pb-36 text-foreground" dir={rtl ? "rtl" : "ltr"}>
+    <div className="min-h-screen overflow-x-hidden bg-background pb-36 text-foreground" dir={meta.dir}>
       <a
         href="#main"
         className="sr-only focus:not-sr-only focus:fixed focus:start-3 focus:top-3 focus:z-[60] focus:rounded-md focus:bg-white focus:p-3 focus:text-foreground"
@@ -253,7 +219,7 @@ export default function App({ initialLocale }: { initialLocale?: Locale }) {
       <header className="sticky top-0 z-50 border-b border-foreground/5 bg-background/90 backdrop-blur-md">
         <div className="mx-auto flex h-20 max-w-7xl items-center justify-between gap-4 px-5 lg:px-8">
           <a href="#home" className="flex shrink-0 items-center" aria-label={`${BUSINESS.name} — ${c.nav[0][0]}`}>
-            <img src="/meher/logo.png" alt="Meher Ambulance Service" className="h-12 w-auto md:h-14" />
+            <img src="/meher/logo.webp" alt={BUSINESS.name} width="640" height="164" className="h-12 w-auto md:h-14" />
           </a>
           <nav className="hidden items-center gap-5 lg:flex" aria-label={c.navLabel}>
             {c.nav.map(([label, id]) => (
@@ -264,12 +230,13 @@ export default function App({ initialLocale }: { initialLocale?: Locale }) {
           </nav>
           <div className="hidden items-center gap-3 lg:flex">
             <nav aria-label={c.languageLabel} className="flex items-center gap-1 border-e border-border pe-3 text-xs font-semibold">
-              {(["fr", "en", "ar"] as Locale[]).map((code) => (
+              {LANGS.map(({ code, label }) => (
                 <a
                   key={code}
-                  href={`/${code}/`}
+                  href={localePath(code)}
                   lang={localeMeta[code].lang}
                   hrefLang={localeMeta[code].lang}
+                  aria-label={label}
                   aria-current={locale === code ? "page" : undefined}
                   className={`rounded-md px-2 py-1.5 uppercase ${locale === code ? "bg-primary-muted text-primary" : "text-muted-foreground hover:text-primary"}`}
                 >
@@ -303,12 +270,13 @@ export default function App({ initialLocale }: { initialLocale?: Locale }) {
             ))}
           </nav>
           <nav aria-label={c.languageLabel} className="mt-4 flex gap-2">
-            {(["fr", "en", "ar"] as Locale[]).map((code) => (
+            {LANGS.map(({ code, label }) => (
               <a
                 key={code}
-                href={`/${code}/`}
+                href={localePath(code)}
                 lang={localeMeta[code].lang}
                 hrefLang={localeMeta[code].lang}
+                aria-label={label}
                 aria-current={locale === code ? "page" : undefined}
                 onClick={() => setMenuOpen(false)}
                 className={`flex min-h-11 flex-1 items-center justify-center rounded-lg border text-sm font-bold uppercase ${locale === code ? "border-primary bg-primary-muted text-primary" : "border-border text-muted-foreground"}`}
@@ -326,11 +294,10 @@ export default function App({ initialLocale }: { initialLocale?: Locale }) {
       <main id="main">
         <section id="home" className="hero-section relative isolate min-h-[calc(100svh-5rem)] overflow-hidden bg-zinc-900">
           <img
-            src="/meher/ambulance-hero.webp"
-            alt=""
-            aria-hidden="true"
-            width="1672"
-            height="941"
+            src={heroImage.path}
+            alt={meta.heroAlt}
+            width={heroImage.width}
+            height={heroImage.height}
             fetchPriority="high"
             decoding="async"
             className="absolute inset-0 h-full w-full object-cover object-center"
@@ -399,27 +366,27 @@ export default function App({ initialLocale }: { initialLocale?: Locale }) {
                 <p className="mt-4 max-w-2xl text-muted-foreground">{client.gallery.sub}</p>
               </div>
               <a href="#contact" className="inline-flex min-h-11 items-center gap-2 self-start text-sm font-semibold text-primary hover:underline sm:self-auto">
-                {c.call} <span aria-hidden="true">→</span>
+                {client.contact.heading} <span aria-hidden="true">→</span>
               </a>
             </div>
             <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 sm:gap-4">
-              {galleryImages.map((image, index) => (
-                <figure key={image.src} className="min-w-0">
+              {galleryImages.map(({ path, alt, width, height }, index) => (
+                <figure key={path} className="min-w-0">
                   <button
                     type="button"
-                    aria-label={image.alt[locale === "fr" ? 0 : locale === "en" ? 1 : 2]}
+                    aria-label={alt[locale]}
                     aria-expanded={selectedGalleryImage === index}
                     aria-controls={`gallery-caption-${index}`}
                     onClick={() => setSelectedGalleryImage(selectedGalleryImage === index ? null : index)}
                     className={`group block w-full overflow-hidden rounded-xl text-start transition-all duration-300 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary ${selectedGalleryImage === index ? "ring-2 ring-primary shadow-lg" : "ring-1 ring-foreground/5 shadow-sm"}`}
                   >
                     <img
-                      src={image.src}
-                      alt={image.alt[locale === "fr" ? 0 : locale === "en" ? 1 : 2]}
+                      src={path}
+                      alt={alt[locale]}
                       loading="lazy"
                       decoding="async"
-                      width="800"
-                      height="800"
+                      width={width}
+                      height={height}
                       className={`aspect-square w-full object-cover transition-transform duration-500 ease-out group-hover:scale-105 ${selectedGalleryImage === index ? "scale-[1.04]" : ""}`}
                     />
                   </button>
@@ -442,14 +409,14 @@ export default function App({ initialLocale }: { initialLocale?: Locale }) {
               alt={locale === "fr" ? "Intérieur équipé de l’ambulance Meher" : locale === "en" ? "Equipped interior of the Meher ambulance" : "داخل سيارة مهر المجهزة"}
               loading="lazy"
               decoding="async"
-              width="1200"
-              height="900"
+              width="1254"
+              height="1254"
               className="aspect-[4/3] w-full rounded-2xl object-cover shadow-md ring-1 ring-foreground/5"
             />
             <div>
               <span className="text-xs font-semibold uppercase tracking-[.18em] text-primary">{BUSINESS.name}</span>
               <h2 className="mt-3 text-balance text-3xl font-semibold tracking-tight sm:text-4xl">{client.about.heading}</h2>
-              <p className="mt-6 max-w-[55ch] text-pretty leading-7 text-muted-foreground">{c.whyText}</p>
+              <p className="mt-6 max-w-[55ch] text-pretty leading-7 text-muted-foreground">{client.about.body}</p>
               <div className="mt-8 grid grid-cols-2 gap-3 border-t border-foreground/10 pt-6 sm:grid-cols-3">
                 {trustStats[locale].map((stat) => (
                   <div key={stat.value}>
@@ -503,6 +470,9 @@ export default function App({ initialLocale }: { initialLocale?: Locale }) {
               <span className="text-xs font-semibold uppercase tracking-[.18em] text-primary">{locale === "fr" ? "Tunis et Grand Tunis" : locale === "en" ? "Tunis and Greater Tunis" : "تونس الكبرى"}</span>
               <h2 className="mt-3 text-balance text-3xl font-semibold tracking-tight sm:text-4xl">{coverage.title}</h2>
               <p className="mt-4 leading-7 text-muted-foreground">{coverage.intro}</p>
+              <a href="#faq" className="mt-3 inline-flex text-sm font-semibold text-primary underline underline-offset-4">
+                {c.faqTitle}
+              </a>
             </div>
             <div className="grid items-start gap-4 md:grid-cols-2">
               {coverageGroups.filter((group) => group.enabled).map((group) => (
@@ -556,7 +526,7 @@ export default function App({ initialLocale }: { initialLocale?: Locale }) {
                       {question}
                     </button>
                   </h3>
-                  {openFaq === index && <p id={`faq-${index}`} className="pb-5 leading-7 text-muted-foreground">{answer}</p>}
+                  <p id={`faq-${index}`} hidden={openFaq !== index} className="pb-5 leading-7 text-muted-foreground">{answer}</p>
                 </div>
               ))}
             </div>
@@ -599,7 +569,7 @@ export default function App({ initialLocale }: { initialLocale?: Locale }) {
       <footer className="border-t border-foreground/10 py-9">
         <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-5 px-5 text-center sm:flex-row sm:px-6 sm:text-start lg:px-8">
           <div className="flex flex-col items-center gap-4 sm:flex-row">
-            <img src="/meher/logo.png" alt="Meher Ambulance Service" className="h-11 w-auto" />
+            <img src="/meher/logo.webp" alt={BUSINESS.name} width="640" height="164" loading="lazy" decoding="async" className="h-11 w-auto" />
             <p className="text-xs text-muted-foreground">© 2026 {BUSINESS.name}. {c.areaSummary}</p>
           </div>
           <a href={`mailto:${BUSINESS.email}`} className="text-xs text-muted-foreground hover:text-foreground">{BUSINESS.email}</a>

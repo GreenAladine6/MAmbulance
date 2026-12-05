@@ -1,0 +1,11 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "redirects": [
+    { "source": "/", "destination": "/fr/", "permanent": true },
+    { "source": "/index.html", "destination": "/fr/", "permanent": true },
+    { "source": "/index.html/", "destination": "/fr/", "permanent": true },
+    { "source": "/:locale(fr|ar|en)", "destination": "/:locale/", "permanent": true },
+    { "source": "/:locale(fr|ar|en)/index.html", "destination": "/:locale/", "permanent": true },
+    { "source": "/:locale(fr|ar|en)/index.html/", "destination": "/:locale/", "permanent": true }
+  ]
+}

@@ -1,5 +1,7 @@
 # SEO implementation and deployment notes
 
+For the December 5, 2026 production audit and current Vercel deployment steps, see the [technical SEO audit](docs/SEO_AUDIT_REPORT.md) and [indexing checklist](docs/INDEXING_CHECKLIST.md). The notes below describe the earlier prerendering work.
+
 ## Audit summary
 
 - The site uses React 19, Vite 8 and Tailwind CSS 4. It has French, Arabic and English routes and is deployed as static files through Figma Make.
