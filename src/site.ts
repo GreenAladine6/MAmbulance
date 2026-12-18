@@ -98,29 +98,29 @@ export const localeMeta = {
   fr: {
     lang: "fr-TN",
     dir: "ltr",
-    title: "Meher Ambulance | Ambulance privée à Tunis – Transport sanitaire",
+    title: "Meher Ambulance | Ambulance privée Tunis & Grand Tunis – Transport médical",
     description:
-      "Meher Ambulance propose le transport sanitaire à Tunis, au Bardo et à El Menzah. Appelez pour décrire le trajet et confirmer la disponibilité.",
-    service: "Transport sanitaire privé à Tunis",
-    heroAlt: "Ambulance de Meher Ambulance",
+      "Ambulance privée et transport sanitaire à Tunis et Grand Tunis (Le Bardo, El Menzah, Ennasr, Ariana, La Soukra). Transfert clinique, hôpital, dialyse et rendez-vous médicaux.",
+    service: "Ambulance privée et transport sanitaire à Tunis et Grand Tunis",
+    heroAlt: "Ambulance de Meher Ambulance à Tunis",
   },
   ar: {
     lang: "ar-TN",
     dir: "rtl",
-    title: "مهر للإسعاف | سيارة إسعاف خاصة في تونس والنقل الصحي",
+    title: "مهر للإسعاف | إسعاف خاص في تونس الكبرى – النقل الصحي والطبي",
     description:
-      "توفر مهر للإسعاف خدمات النقل الصحي في تونس والباردو والمنزه. اتصلوا لشرح الرحلة والتحقق من التوفر.",
-    service: "النقل الصحي الخاص في تونس",
-    heroAlt: "سيارة إسعاف تابعة لمهر للإسعاف",
+      "سيارة إسعاف خاصة ونقل صحي وطبي في تونس الكبرى (باردو، المنزه، النصر، أريانة، سكرة). تحويل بين المصحات والمستشفيات، غسيل الكلى والمواعيد الطبية.",
+    service: "إسعاف خاص ونقل صحي وطبي في تونس الكبرى",
+    heroAlt: "سيارة إسعاف تابعة لمهر للإسعاف في تونس",
   },
   en: {
     lang: "en-TN",
     dir: "ltr",
-    title: "Meher Ambulance | Private Ambulance and Patient Transport in Tunis",
+    title: "Meher Ambulance | Private Ambulance Tunis & Greater Tunis – Medical Transport",
     description:
-      "Meher Ambulance provides patient transport in Tunis, Le Bardo and El Menzah. Call to discuss the journey and confirm availability.",
-    service: "Private patient transport in Tunis",
-    heroAlt: "Meher Ambulance vehicle",
+      "Private ambulance and medical patient transport in Tunis and Greater Tunis (Le Bardo, El Menzah, Ennasr, Ariana, La Soukra). Clinic, hospital transfers, dialysis and medical appointments.",
+    service: "Private ambulance and medical transport in Tunis and Greater Tunis",
+    heroAlt: "Meher Ambulance vehicle in Tunis",
   },
 } as const;
 
