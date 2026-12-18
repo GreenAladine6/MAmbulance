@@ -499,11 +499,27 @@ export default function App({ initialLocale: locale = defaultLocale }: { initial
                     <p className="mt-2 text-sm leading-6 text-muted-foreground">{group.description[locale]}</p>
                     <ul className="mt-4 grid gap-2 sm:grid-cols-2">
                       {group.neighborhoods.filter((place) => place.enabled !== false).map((place) => (
-                        <li key={place.name.fr} className="flex min-h-11 items-center justify-between gap-2 rounded-lg bg-muted px-3 py-2">
-                          <span className="text-sm font-medium">{place.name[locale]}</span>
-                          <span className="shrink-0 text-end text-[10px] leading-4 text-muted-foreground" title={place.classification === "ins-sector" ? coverage.geographicStatus : place.classification === "common-name" ? coverage.commonStatus : coverage.candidateStatus}>
-                            {place.classification === "ins-sector" ? "INS" : place.classification === "common-name" ? coverage.commonStatus : coverage.candidateStatus}
-                          </span>
+                        <li key={place.name.fr} className="flex min-h-11 flex-col justify-center gap-1 rounded-lg bg-muted px-3 py-2.5">
+                          <div className="flex items-center justify-between gap-2">
+                            <span className="text-sm font-medium">{place.name[locale]}</span>
+                            <span className="shrink-0 text-end text-[10px] leading-4 text-muted-foreground" title={place.classification === "ins-sector" ? coverage.geographicStatus : place.classification === "common-name" ? coverage.commonStatus : coverage.candidateStatus}>
+                              {place.classification === "ins-sector" ? "INS" : place.classification === "common-name" ? coverage.commonStatus : coverage.candidateStatus}
+                            </span>
+                          </div>
+                          <a
+                            href={place.mapsUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            aria-label={`${place.address} — ${coverage.openInMaps}`}
+                            title={coverage.openInMaps}
+                            className="inline-flex items-start gap-1.5 text-xs leading-4 text-primary underline underline-offset-2 hover:text-primary/80"
+                          >
+                            <LineIcon className="mt-0.5 size-3.5 shrink-0">
+                              <path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z" />
+                              <circle cx="12" cy="10" r="2.5" />
+                            </LineIcon>
+                            <span dir="ltr">{place.address}</span>
+                          </a>
                         </li>
                       ))}
                     </ul>
