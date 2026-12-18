@@ -4,6 +4,8 @@ import { mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { createServer, type Plugin, type ResolvedConfig } from "vite";
 import { business, businessPhoneNumbers } from "../src/business.ts";
+import { coverageGroups } from "../src/coverage.ts";
+import { localeContent } from "../src/seo.ts";
 import {
   defaultLocale,
   defaultSiteUrl,
@@ -60,10 +62,32 @@ function pageHtml(
   const meta = localeMeta[locale];
   const canonical = origin + localePath(locale);
   const organizationId = origin + "/#organization";
+  const medicalBusinessId = origin + "/#medical-business";
   const websiteId = origin + "/#website";
   const serviceId = origin + "/#patient-transport";
+  const faqId = canonical + "#faq";
   const image = origin + heroImage.path;
   const ogLocale = (code: Locale) => localeMeta[code].lang.replace("-", "_");
+  const areaNames = [
+    "Tunis",
+    "Grand Tunis",
+    ...coverageGroups.filter((group) => group.enabled).map((group) => group.name[locale]),
+  ];
+  const areaServed = areaNames.map((name) => ({ "@type": "AdministrativeArea", name }));
+  const address = {
+    "@type": "PostalAddress",
+    addressLocality: "Le Bardo",
+    addressRegion: "Tunis",
+    addressCountry: "TN",
+  };
+  const faqEntities = localeContent[locale].faqs.map(([question, answer]) => ({
+    "@type": "Question",
+    name: question,
+    acceptedAnswer: {
+      "@type": "Answer",
+      text: answer,
+    },
+  }));
   const graph = {
     "@context": "https://schema.org",
     "@graph": [
@@ -75,6 +99,28 @@ function pageHtml(
         logo: origin + business.logo,
         telephone: phoneNumbers,
         email: business.email,
+        address,
+        areaServed,
+        contactPoint: phoneNumbers.map((telephone) => ({
+          "@type": "ContactPoint",
+          telephone,
+          contactType: "customer service",
+          areaServed: "TN",
+          availableLanguage: ["French", "Arabic", "English"],
+        })),
+      },
+      {
+        "@type": "MedicalBusiness",
+        "@id": medicalBusinessId,
+        name: business.name,
+        url: canonical,
+        image,
+        logo: origin + business.logo,
+        telephone: phoneNumbers,
+        email: business.email,
+        address,
+        areaServed,
+        parentOrganization: { "@id": organizationId },
       },
       {
         "@type": "WebSite",
@@ -101,7 +147,14 @@ function pageHtml(
         name: meta.service,
         serviceType: meta.service,
         provider: { "@id": organizationId },
-        areaServed: { "@type": "City", name: "Tunis" },
+        areaServed,
+      },
+      {
+        "@type": "FAQPage",
+        "@id": faqId,
+        url: canonical,
+        inLanguage: meta.lang,
+        mainEntity: faqEntities,
       },
     ],
   };
@@ -162,6 +215,44 @@ function sitemap(origin: string) {
   ].join("\n");
 }
 
+function llmsTxt(origin: string, phoneNumbers: readonly string[]) {
+  const enabledGroups = coverageGroups.filter((group) => group.enabled);
+  const areas = enabledGroups
+    .map((group) => {
+      const places = group.neighborhoods
+        .filter((place) => place.enabled !== false)
+        .map((place) => `${place.name.fr} (${place.address})`)
+        .join("; ");
+      return `- **${group.name.fr}** (${group.availability === "listed" ? "listed" : "confirm coverage by phone"}): ${places}`;
+    })
+    .join("\n");
+  const services = localeContent.fr.services
+    .map((service) => `- **${service.title}**: ${service.text}`)
+    .join("\n");
+
+  return [
+    `# ${business.name}`,
+    "",
+    "> Private ambulance and patient transport service (transport sanitaire privé) in Tunis and Greater Tunis, Tunisia.",
+    "",
+    "## Contact",
+    `- Website: ${origin}/`,
+    `- Languages: French (${origin}/fr/), Arabic (${origin}/ar/), English (${origin}/en/)`,
+    `- Phone: ${phoneNumbers.join(", ")}`,
+    `- Email: ${business.email}`,
+    "",
+    "## Services",
+    services,
+    "",
+    "## Service Areas in Tunis & Greater Tunis",
+    areas,
+    "",
+    "## Emergency Note",
+    "- For life-threatening medical emergencies in Tunisia, contact SAMU (190) or Civil Protection (198) directly.",
+    "",
+  ].join("\n");
+}
+
 export function seoPages(indexable: boolean): Plugin {
   let config: ResolvedConfig;
   let origin: string;
@@ -187,6 +278,10 @@ export function seoPages(indexable: boolean): Plugin {
         if (pathname === "/sitemap.xml" && indexable) {
           res.setHeader("Content-Type", "application/xml; charset=utf-8");
           return res.end(sitemap(origin));
+        }
+        if (pathname === "/llms.txt" && indexable) {
+          res.setHeader("Content-Type", "text/plain; charset=utf-8");
+          return res.end(llmsTxt(origin, phones));
         }
         if (pathname && localeForPath(pathname)) {
           req.url = "/index.html";
@@ -236,8 +331,14 @@ export function seoPages(indexable: boolean): Plugin {
         }
         await writeFile(path.join(output, "robots.txt"), robots);
         const sitemapFile = path.join(output, "sitemap.xml");
-        if (indexable) await writeFile(sitemapFile, sitemap(origin));
-        else await rm(sitemapFile, { force: true });
+        const llmsFile = path.join(output, "llms.txt");
+        if (indexable) {
+          await writeFile(sitemapFile, sitemap(origin));
+          await writeFile(llmsFile, llmsTxt(origin, phones));
+        } else {
+          await rm(sitemapFile, { force: true });
+          await rm(llmsFile, { force: true });
+        }
       },
     },
   };
