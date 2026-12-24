@@ -98,16 +98,16 @@ export const localeMeta = {
   fr: {
     lang: "fr-TN",
     dir: "ltr",
-    title: "Meher Ambulance | Ambulance privée Tunis & Grand Tunis – Transport médical",
+    title: "Ambulance privée Tunis & Grand Tunis | Meher Ambulance",
     description:
-      "Ambulance privée et transport sanitaire à Tunis et Grand Tunis (Le Bardo, El Menzah, Ennasr, Ariana, La Soukra). Transfert clinique, hôpital, dialyse et rendez-vous médicaux.",
+      "Ambulance privée à Tunis, Le Bardo et El Menzah : hôpital, clinique, dialyse, retour à domicile. Appelez Meher Ambulance au 94 000 009.",
     service: "Ambulance privée et transport sanitaire à Tunis et Grand Tunis",
     heroAlt: "Ambulance de Meher Ambulance à Tunis",
   },
   ar: {
     lang: "ar-TN",
     dir: "rtl",
-    title: "مهر للإسعاف | إسعاف خاص في تونس الكبرى – النقل الصحي والطبي",
+    title: "إسعاف خاص في تونس الكبرى | مهر للإسعاف",
     description:
       "سيارة إسعاف خاصة ونقل صحي وطبي في تونس الكبرى (باردو، المنزه، النصر، أريانة، سكرة). تحويل بين المصحات والمستشفيات، غسيل الكلى والمواعيد الطبية.",
     service: "إسعاف خاص ونقل صحي وطبي في تونس الكبرى",
@@ -116,9 +116,9 @@ export const localeMeta = {
   en: {
     lang: "en-TN",
     dir: "ltr",
-    title: "Meher Ambulance | Private Ambulance Tunis & Greater Tunis – Medical Transport",
+    title: "Private Ambulance in Tunis & Greater Tunis | Meher Ambulance",
     description:
-      "Private ambulance and medical patient transport in Tunis and Greater Tunis (Le Bardo, El Menzah, Ennasr, Ariana, La Soukra). Clinic, hospital transfers, dialysis and medical appointments.",
+      "Private ambulance in Tunis, Le Bardo and El Menzah: hospital, clinic, dialysis and return-home transport. Call Meher Ambulance on +216 94 000 009.",
     service: "Private ambulance and medical transport in Tunis and Greater Tunis",
     heroAlt: "Meher Ambulance vehicle in Tunis",
   },

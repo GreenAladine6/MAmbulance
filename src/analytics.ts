@@ -57,3 +57,18 @@ export function trackEvent(name: AnalyticsEventName, details: Record<string, str
   // This event also gives a future consent manager or analytics adapter an integration point.
   window.dispatchEvent(new CustomEvent("meher:analytics", { detail: event }));
 }
+
+/** Content pages never prompt: they reuse a choice already made on a home page. */
+export function startContentPageAnalytics() {
+  try {
+    if (localStorage.getItem("meher-analytics-consent") === "accepted") enableAnalyticsAfterConsent();
+  } catch {
+    // Keep analytics off when storage is unavailable.
+  }
+  document.addEventListener("click", (event) => {
+    const link = (event.target as Element | null)?.closest<HTMLAnchorElement>("a");
+    if (!link) return;
+    if (link.href.startsWith("tel:")) trackEvent("phone_click", { phone: link.href.slice(4) });
+    if (link.hostname === "wa.me") trackEvent("whatsapp_click");
+  });
+}

@@ -71,7 +71,7 @@ const fr = {
       "Le transport sur un brancard ou porté",
       "Des conditions d'asepsie optimales",
     ],
-    note: "À défaut, le médecin prescrira un transport en VSL ou en taxi. Une « prescription médicale de transport » sera délivrée, pouvant être établie a posteriori en cas d'urgence.",
+    note: "Si aucune de ces conditions n'est nécessaire, un autre moyen de transport peut suffire. En cas de doute, demandez l'avis du médecin.",
   },
   contact: {
     heading: "Contactez-nous",
@@ -148,7 +148,7 @@ const en = {
       "Transport on a stretcher or carried",
       "Optimal aseptic conditions",
     ],
-    note: "Otherwise, the doctor will prescribe VSL or taxi transport. A 'medical transport prescription' will be issued, which can be established retroactively in emergencies.",
+    note: "If none of these apply, another form of transport may be enough. When in doubt, ask the doctor.",
   },
   contact: {
     heading: "Contact Us",
@@ -225,7 +225,7 @@ const ar = {
       "النقل على نقالة أو محمولاً",
       "ظروف تعقيم مثلى",
     ],
-    note: "خلاف ذلك، يصف الطبيب نقلاً بـ VSL أو سيارة أجرة. ستُصدر وصفة نقل طبي يمكن إصدارها بأثر رجعي في حالات الطوارئ.",
+    note: "إذا لم تكن أي من هذه الشروط ضرورية فقد تكفي وسيلة نقل أخرى. عند الشك استشيروا الطبيب.",
   },
   contact: {
     heading: "اتصل بنا",

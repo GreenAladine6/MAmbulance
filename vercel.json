@@ -6,6 +6,10 @@
     { "source": "/index.html/", "destination": "/fr/", "permanent": true },
     { "source": "/:locale(fr|ar|en)", "destination": "/:locale/", "permanent": true },
     { "source": "/:locale(fr|ar|en)/index.html", "destination": "/:locale/", "permanent": true },
-    { "source": "/:locale(fr|ar|en)/index.html/", "destination": "/:locale/", "permanent": true }
+    { "source": "/:locale(fr|ar|en)/index.html/", "destination": "/:locale/", "permanent": true },
+    { "source": "/fr/:slug(transfert-inter-hospitalier|transport-dialyse-tunis|sortie-hopital-retour-domicile|ambulance-le-bardo|ambulance-el-menzah|prix-ambulance-tunis|numero-ambulance-tunis)", "destination": "/fr/:slug/", "permanent": true },
+    { "source": "/fr/:slug(transfert-inter-hospitalier|transport-dialyse-tunis|sortie-hopital-retour-domicile|ambulance-le-bardo|ambulance-el-menzah|prix-ambulance-tunis|numero-ambulance-tunis)/index.html", "destination": "/fr/:slug/", "permanent": true },
+    { "source": "/ar/:slug(raqm-isaaf-tunis|siir-isaaf-khas-tunis|naql-bayna-almustashfayat)", "destination": "/ar/:slug/", "permanent": true },
+    { "source": "/ar/:slug(raqm-isaaf-tunis|siir-isaaf-khas-tunis|naql-bayna-almustashfayat)/index.html", "destination": "/ar/:slug/", "permanent": true }
   ]
 }
