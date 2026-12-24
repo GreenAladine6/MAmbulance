@@ -59,7 +59,8 @@ for (const locale of locales) {
   assert.equal(WebPage.isPartOf["@id"], WebSite["@id"]);
   assert.equal(WebPage.mainEntity["@id"], Service["@id"]);
   assert.equal(Service.provider["@id"], Organization["@id"]);
-  assert.ok(html.includes(`href="mailto:${Organization.email}"`));
+  if (Organization.email) assert.ok(html.includes(`href="mailto:${Organization.email}"`));
+  else assert.ok(!html.includes("mailto:"));
   for (const phone of Organization.telephone) {
     assert.ok(html.includes(`href="tel:${phone.replace(/[^+\d]/g, "")}"`));
   }

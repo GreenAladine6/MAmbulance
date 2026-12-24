@@ -142,7 +142,9 @@ export default function ContentPageView({ page }: { page: ContentPage }) {
 
       <footer className="border-t border-foreground/10 px-5 py-8 text-center text-xs text-muted-foreground">
         <p>© 2026 {BUSINESS.name}. {c.areaSummary}</p>
-        <a href={`mailto:${BUSINESS.email}`} className="mt-2 inline-block hover:text-foreground">{BUSINESS.email}</a>
+        {BUSINESS.email && (
+          <a href={`mailto:${BUSINESS.email}`} className="mt-2 inline-block hover:text-foreground">{BUSINESS.email}</a>
+        )}
       </footer>
 
       <div className="fixed inset-x-0 bottom-0 z-50 border-t border-border bg-white p-3 sm:hidden">

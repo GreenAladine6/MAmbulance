@@ -574,7 +574,9 @@ export default function App({ initialLocale: locale = defaultLocale }: { initial
               <p className="mt-5 max-w-[50ch] leading-7 text-zinc-300">{c.contactText}</p>
               <div className="mt-8 space-y-4 text-sm text-zinc-300">
                 <p className="flex items-center gap-3"><MapPinIcon /> {locale === "fr" ? "Tunis et zones de couverture à confirmer" : locale === "en" ? "Tunis and service areas confirmed by phone" : "تونس ومناطق يتم تأكيدها هاتفياً"}</p>
-                <a href={`mailto:${BUSINESS.email}`} className="flex items-center gap-3 hover:text-white"><LineIcon><rect x="3" y="5" width="18" height="14" rx="2" /><path d="m3 7 9 6 9-6" /></LineIcon>{BUSINESS.email}</a>
+                {BUSINESS.email && (
+                  <a href={`mailto:${BUSINESS.email}`} className="flex items-center gap-3 hover:text-white"><LineIcon><rect x="3" y="5" width="18" height="14" rx="2" /><path d="m3 7 9 6 9-6" /></LineIcon>{BUSINESS.email}</a>
+                )}
               </div>
               <div className="mt-8 rounded-xl border border-white/10 bg-white/5 p-4">
                 <p className="text-sm leading-6 text-zinc-300">{c.emergencyNote}</p>
@@ -618,7 +620,9 @@ export default function App({ initialLocale: locale = defaultLocale }: { initial
             <img src="/meher/logo.webp" alt={BUSINESS.name} width="640" height="164" loading="lazy" decoding="async" className="h-11 w-auto" />
             <p className="text-xs text-muted-foreground">© 2026 {BUSINESS.name}. {c.areaSummary}</p>
           </div>
-          <a href={`mailto:${BUSINESS.email}`} className="text-xs text-muted-foreground hover:text-foreground">{BUSINESS.email}</a>
+          {BUSINESS.email && (
+            <a href={`mailto:${BUSINESS.email}`} className="text-xs text-muted-foreground hover:text-foreground">{BUSINESS.email}</a>
+          )}
           <button type="button" onClick={() => setAnalyticsConsent(null)} className="text-xs text-muted-foreground underline-offset-4 hover:text-foreground hover:underline">
             {analyticsConsentCopy[locale].settings}
           </button>

@@ -99,7 +99,7 @@ function pageHtml(
         url: origin + "/",
         logo: origin + business.logo,
         telephone: phoneNumbers,
-        email: business.email,
+        ...(business.email ? { email: business.email } : {}),
         address,
         areaServed,
         contactPoint: phoneNumbers.map((telephone) => ({
@@ -119,7 +119,7 @@ function pageHtml(
         image,
         logo: origin + business.logo,
         telephone: phoneNumbers,
-        email: business.email,
+        ...(business.email ? { email: business.email } : {}),
         address,
         areaServed,
         knowsAbout: [
@@ -347,7 +347,7 @@ function llmsTxt(origin: string, phoneNumbers: readonly string[]) {
     `- Website: ${origin}/`,
     `- Languages: French (${origin}/fr/), Arabic (${origin}/ar/), English (${origin}/en/)`,
     `- Phone: ${phoneNumbers.join(", ")}`,
-    `- Email: ${business.email}`,
+    ...(business.email ? [`- Email: ${business.email}`] : []),
     "",
     "## Services",
     services,

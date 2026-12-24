@@ -3,7 +3,8 @@ const DEFAULT_PHONE_NUMBERS = ["+21694000009", "+21650820829"] as const;
 
 export const business = {
   name: "Meher Ambulance",
-  email: "contact@meherambulance.tn",
+  // Leave empty until a mailbox works. An empty value hides the email everywhere.
+  email: "" as string,
   logo: "/meher/logo.png",
 };
 
