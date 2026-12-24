@@ -6,7 +6,7 @@
 - [ ] Open and refresh `/fr/`, `/ar/` and `/en/` on the preferred host. Expect direct HTTP 200, localized initial HTML, a single self-canonical, reciprocal hreflang and no blocking robots header or meta directive.
 - [ ] Verify permanent redirects from `/` and `/index.html` to `/fr/`. Test `/fr`, `/ar`, `/en` and the corresponding `/index.html` variants with and without a final slash. Expect a single 308 from those aliases on HTTPS www. Test `/ar?utm_source=seo_check` and confirm the parameter reaches `/ar/` while the page canonical excludes it.
 - [ ] Check that HTTP and the apex host still converge on HTTPS www. Check `/en/nonexistent` and `/admin` for 404 responses.
-- [ ] Confirm HTTP 200 for `/robots.txt`, `/sitemap.xml`, the linked JS/CSS and `/google72b43f58118e9d94.html`. Confirm the last file returns the exact Google verification text. Verify the sitemap lists exactly `/fr/`, `/ar/` and `/en/`.
+- [ ] Confirm HTTP 200 for `/robots.txt`, `/sitemap.xml`, the linked JS/CSS and `/google72b43f58118e9d94.html`. Confirm the last file returns the exact Google verification text. Verify the sitemap lists `/fr/`, `/ar/`, `/en/` and every page in `src/pages.ts`.
 
 ## Search Console
 

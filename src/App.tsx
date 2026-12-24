@@ -3,6 +3,7 @@ import { coverageCopy, coverageGroups } from "./coverage";
 import { LANGS, translations as clientCopy } from "./clientCopy";
 import { enableAnalyticsAfterConsent, revokeAnalyticsConsent, trackEvent } from "./analytics";
 import { business as BUSINESS, businessPhoneNumbers } from "./business";
+import { pageByKey, pagePath, pagesFor, type ContentPage } from "./pages";
 import { localeContent } from "./seo";
 import { defaultLocale, galleryImages, heroImage, localeMeta, localePath, type Locale } from "./site";
 
@@ -146,6 +147,24 @@ const analyticsConsentCopy: Record<Locale, { message: string; accept: string; re
   },
 };
 
+// Links the three home service cards and the area cards to their detail pages.
+const servicePageKeys: ContentPage["key"][] = ["discharge", "dialysis", "transfer"];
+const areaPageKeys: Record<string, ContentPage["key"]> = { bardo: "bardo", menzah: "menzah" };
+const usefulPagesTitle: Record<Locale, string> = {
+  fr: "Services et informations utiles",
+  en: "Services and useful information",
+  ar: "خدمات ومعلومات مفيدة",
+};
+
+function DetailLink({ page }: { page?: ContentPage }) {
+  if (!page) return null;
+  return (
+    <a href={pagePath(page)} className="mt-4 inline-flex min-h-11 items-center text-sm font-semibold text-primary underline underline-offset-4">
+      {page.label}
+    </a>
+  );
+}
+
 function displayPhone(number: string) {
   return number.replace(/^\+216(\d{2})(\d{3})(\d{3})$/, "+216 $1 $2 $3");
 }
@@ -235,7 +254,7 @@ export default function App({ initialLocale: locale = defaultLocale }: { initial
                   key={code}
                   href={localePath(code)}
                   lang={localeMeta[code].lang}
-                  hrefLang={localeMeta[code].lang}
+                  hrefLang={code}
                   aria-label={label}
                   aria-current={locale === code ? "page" : undefined}
                   className={`rounded-md px-2 py-1.5 uppercase ${locale === code ? "bg-primary-muted text-primary" : "text-muted-foreground hover:text-primary"}`}
@@ -275,7 +294,7 @@ export default function App({ initialLocale: locale = defaultLocale }: { initial
                 key={code}
                 href={localePath(code)}
                 lang={localeMeta[code].lang}
-                hrefLang={localeMeta[code].lang}
+                hrefLang={code}
                 aria-label={label}
                 aria-current={locale === code ? "page" : undefined}
                 onClick={() => setMenuOpen(false)}
@@ -352,6 +371,7 @@ export default function App({ initialLocale: locale = defaultLocale }: { initial
                   <span className="mb-2 text-xs font-medium tracking-widest text-primary">0{index + 1}</span>
                   <h3 className="text-lg font-semibold">{service.title}</h3>
                   <p className="mt-4 text-pretty text-sm leading-6 text-muted-foreground">{service.desc}</p>
+                  <DetailLink page={pageByKey(locale, servicePageKeys[index])} />
                 </article>
               ))}
             </div>
@@ -502,9 +522,6 @@ export default function App({ initialLocale: locale = defaultLocale }: { initial
                         <li key={place.name.fr} className="flex min-h-11 flex-col justify-center gap-1 rounded-lg bg-muted px-3 py-2.5">
                           <div className="flex items-center justify-between gap-2">
                             <span className="text-sm font-medium">{place.name[locale]}</span>
-                            <span className="shrink-0 text-end text-[10px] leading-4 text-muted-foreground" title={place.classification === "ins-sector" ? coverage.geographicStatus : place.classification === "common-name" ? coverage.commonStatus : coverage.candidateStatus}>
-                              {place.classification === "ins-sector" ? "INS" : place.classification === "common-name" ? coverage.commonStatus : coverage.candidateStatus}
-                            </span>
                           </div>
                           <a
                             href={place.mapsUrl}
@@ -524,6 +541,7 @@ export default function App({ initialLocale: locale = defaultLocale }: { initial
                       ))}
                     </ul>
                     <p className="mt-4 text-xs leading-5 text-muted-foreground">{coverage.classificationNote}</p>
+                    {areaPageKeys[group.id] && <DetailLink page={pageByKey(locale, areaPageKeys[group.id])} />}
                   </div>
                 </details>
               ))}
@@ -583,6 +601,18 @@ export default function App({ initialLocale: locale = defaultLocale }: { initial
       </main>
 
       <footer className="border-t border-foreground/10 py-9">
+        {pagesFor(locale).length > 0 && (
+          <nav aria-label={usefulPagesTitle[locale]} className="mx-auto mb-9 max-w-7xl px-5 sm:px-6 lg:px-8">
+            <h2 className="text-sm font-semibold">{usefulPagesTitle[locale]}</h2>
+            <ul className="mt-2 grid gap-x-8 sm:grid-cols-2 lg:grid-cols-4">
+              {pagesFor(locale).map((page) => (
+                <li key={page.slug}>
+                  <a href={pagePath(page)} className="inline-flex min-h-11 items-center text-sm text-muted-foreground hover:text-primary hover:underline">{page.label}</a>
+                </li>
+              ))}
+            </ul>
+          </nav>
+        )}
         <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-5 px-5 text-center sm:flex-row sm:px-6 sm:text-start lg:px-8">
           <div className="flex flex-col items-center gap-4 sm:flex-row">
             <img src="/meher/logo.webp" alt={BUSINESS.name} width="640" height="164" loading="lazy" decoding="async" className="h-11 w-auto" />

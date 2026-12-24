@@ -1,10 +1,11 @@
 import { createElement, type ComponentType } from "react";
-import { renderToString } from "react-dom/server";
+import { renderToStaticMarkup, renderToString } from "react-dom/server";
 import { mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { createServer, type Plugin, type ResolvedConfig } from "vite";
 import { business, businessPhoneNumbers } from "../src/business.ts";
 import { coverageGroups } from "../src/coverage.ts";
+import { contentPages, pageForPath, pagePath, translationsOf, type ContentPage } from "../src/pages.ts";
 import { localeContent } from "../src/seo.ts";
 import {
   defaultLocale,
@@ -47,7 +48,7 @@ function siteOrigin(value?: string) {
 
 function alternateLinks(origin: string) {
   return [
-    ...locales.map((code) => [localeMeta[code].lang, origin + localePath(code)]),
+    ...locales.map((code) => [code, origin + localePath(code)]),
     ["x-default", origin + localePath(defaultLocale)],
   ];
 }
@@ -200,6 +201,92 @@ function pageHtml(
     .replace(metadataSlot, () => metadata.join("\n    "));
 }
 
+function contentAlternates(page: ContentPage, origin: string) {
+  const versions = translationsOf(page);
+  if (versions.length < 2) return [];
+  const fallback = versions.find((version) => version.locale === defaultLocale) ?? versions[0];
+  return [
+    ...versions.map((version) => [version.locale, origin + pagePath(version)]),
+    ["x-default", origin + pagePath(fallback)],
+  ];
+}
+
+function contentPageHtml(template: string, page: ContentPage, origin: string, indexable: boolean) {
+  const { lang, dir } = localeMeta[page.locale];
+  const canonical = origin + pagePath(page);
+  const image = origin + page.image.path;
+  const isService = page.key !== "price" && page.key !== "number";
+  const graph = {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebPage",
+        "@id": canonical + "#webpage",
+        url: canonical,
+        name: page.title,
+        description: page.description,
+        inLanguage: lang,
+        dateModified: page.updated,
+        primaryImageOfPage: image,
+        isPartOf: { "@id": origin + "/#website" },
+        publisher: { "@id": origin + "/#organization" },
+        breadcrumb: { "@id": canonical + "#breadcrumb" },
+        ...(isService ? { mainEntity: { "@id": canonical + "#service" } } : {}),
+      },
+      {
+        "@type": "BreadcrumbList",
+        "@id": canonical + "#breadcrumb",
+        itemListElement: [
+          { "@type": "ListItem", position: 1, name: business.name, item: origin + localePath(page.locale) },
+          { "@type": "ListItem", position: 2, name: page.label, item: canonical },
+        ],
+      },
+      ...(isService
+        ? [
+            {
+              "@type": "Service",
+              "@id": canonical + "#service",
+              name: page.h1,
+              serviceType: page.label,
+              url: canonical,
+              areaServed:
+                page.key === "bardo" ? "Le Bardo" : page.key === "menzah" ? "El Menzah" : "Tunis",
+              provider: { "@id": origin + "/#organization" },
+            },
+          ]
+        : []),
+      {
+        "@type": "Organization",
+        "@id": origin + "/#organization",
+        name: business.name,
+        url: origin + "/",
+        logo: origin + business.logo,
+      },
+    ],
+  };
+  const metadata = [
+    `<title>${markup(page.title)}</title>`,
+    `<meta name="description" content="${markup(page.description)}" />`,
+    `<meta name="robots" content="${indexable ? "index, follow" : "noindex, nofollow"}" />`,
+    `<link rel="canonical" href="${markup(canonical)}" />`,
+    ...contentAlternates(page, origin).map(
+      ([code, href]) => `<link rel="alternate" hreflang="${code}" href="${markup(href)}" />`,
+    ),
+    '<meta property="og:type" content="article" />',
+    `<meta property="og:site_name" content="${markup(business.name)}" />`,
+    `<meta property="og:locale" content="${lang.replace("-", "_")}" />`,
+    `<meta property="og:title" content="${markup(page.title)}" />`,
+    `<meta property="og:description" content="${markup(page.description)}" />`,
+    `<meta property="og:url" content="${markup(canonical)}" />`,
+    `<meta property="og:image" content="${markup(image)}" />`,
+    '<meta name="twitter:card" content="summary_large_image" />',
+    `<script type="application/ld+json">${JSON.stringify(graph).replace(/</g, "\\u003c")}</script>`,
+  ];
+  return template
+    .replace(/<html lang="[^"]+">/, `<html lang="${lang}" dir="${dir}" data-content-page>`)
+    .replace(metadataSlot, () => metadata.join("\n    "));
+}
+
 function sitemap(origin: string) {
   const children = [
     ...alternateLinks(origin).map(
@@ -218,6 +305,19 @@ function sitemap(origin: string) {
     '<?xml version="1.0" encoding="UTF-8"?>',
     '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">',
     ...pages,
+    ...contentPages.map((page) =>
+      [
+        "  <url>",
+        `    <loc>${markup(origin + pagePath(page))}</loc>`,
+        `    <lastmod>${page.updated}</lastmod>`,
+        ...contentAlternates(page, origin).map(
+          ([code, href]) =>
+            `    <xhtml:link rel="alternate" hreflang="${code}" href="${markup(href)}" />`,
+        ),
+        `    <image:image><image:loc>${markup(origin + page.image.path)}</image:loc></image:image>`,
+        "  </url>",
+      ].join("\n"),
+    ),
     "</urlset>",
     "",
   ].join("\n");
@@ -261,6 +361,9 @@ function llmsTxt(origin: string, phoneNumbers: readonly string[]) {
     "## Service Areas in Tunis & Greater Tunis",
     areas,
     "",
+    "## Pages",
+    ...contentPages.map((page) => `- [${page.label}](${origin}${pagePath(page)})`),
+    "",
     "## Emergency Note",
     "- For life-threatening medical emergencies in Tunisia, contact SAMU (190) or Civil Protection (198) directly.",
     "",
@@ -297,7 +400,7 @@ export function seoPages(indexable: boolean): Plugin {
           res.setHeader("Content-Type", "text/plain; charset=utf-8");
           return res.end(llmsTxt(origin, phones));
         }
-        if (pathname && localeForPath(pathname)) {
+        if (pathname && (localeForPath(pathname) || pageForPath(pathname))) {
           req.url = "/index.html";
         }
         next();
@@ -306,6 +409,14 @@ export function seoPages(indexable: boolean): Plugin {
     transformIndexHtml(html, context) {
       if (!context.server || !html.includes(metadataSlot)) return html;
       const pathname = new URL(context.originalUrl ?? context.path, origin).pathname;
+      const contentPage = pageForPath(pathname);
+      if (contentPage) {
+        // Unhydrated pages are rendered by the build only. Point at the preview in development.
+        return contentPageHtml(html, contentPage, origin, indexable).replace(
+          appRoot,
+          '<div id="root"><p>Run "npm run build" then "npm run preview" to view this static page.</p></div>',
+        );
+      }
       return pageHtml(html, localeForPath(pathname) ?? defaultLocale, origin, phones, indexable);
     },
     writeBundle: {
@@ -339,6 +450,19 @@ export function seoPages(indexable: boolean): Plugin {
             await mkdir(directory, { recursive: true });
             await writeFile(path.join(directory, "index.html"), rendered);
             if (locale === defaultLocale) await writeFile(indexFile, rendered);
+          }
+          const { default: ContentPageView } = (await server.ssrLoadModule(
+            "/src/ContentPageView.tsx",
+          )) as { default: ComponentType<{ page: ContentPage }> };
+          for (const page of contentPages) {
+            const body = renderToStaticMarkup(createElement(ContentPageView, { page }));
+            const html = contentPageHtml(template, page, origin, indexable);
+            const directory = path.join(output, page.locale, page.slug);
+            await mkdir(directory, { recursive: true });
+            await writeFile(
+              path.join(directory, "index.html"),
+              html.replace(appRoot, () => `<div id="root">${body}</div>`),
+            );
           }
         } finally {
           await server.close();
